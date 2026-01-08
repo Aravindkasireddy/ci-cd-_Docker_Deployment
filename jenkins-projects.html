@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Comprehensive guide to Jenkins project types including Freestyle, Pipeline, Multibranch, Maven, Multi-Configuration, and Organization Folders with interactive visualizations and comparisons.">
+    <meta name="keywords"
+        content="Jenkins, CI/CD, DevOps, Pipeline, Freestyle Project, Maven, Continuous Integration, Continuous Delivery">
+    <title>Types of Jenkins Projects - Interactive Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #131932;
+            --bg-tertiary: #1a1f3a;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-teal: #14b8a6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 60% 80%, rgba(20, 184, 166, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: backgroundShift 15s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 4rem 2rem;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), var(--accent-teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            animation: gradientShift 3s ease-in-out infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        /* Section Titles */
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 2px;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Project Types Grid */
+        .project-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 5rem;
+        }
+
+        .project-card {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .project-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .project-card:hover .project-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .icon-freestyle {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .icon-pipeline {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .icon-multibranch {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .icon-maven {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .icon-multiconfig {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+        }
+
+        .icon-orgfolder {
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+        }
+
+        .project-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .project-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .project-features {
+            list-style: none;
+            margin-top: 1.5rem;
+        }
+
+        .project-features li {
+            color: var(--text-muted);
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .project-features li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent-teal);
+            font-weight: bold;
+        }
+
+        /* Freestyle Deep Dive */
+        .freestyle-section {
+            margin: 5rem 0;
+        }
+
+        .workflow-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 2rem 0;
+        }
+
+        .workflow-image {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 2rem 0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Limitations Grid */
+        .limitations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .limitation-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05));
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .limitation-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .limitation-card h4 {
+            color: var(--accent-red);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .limitation-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Comparison Table */
+        .table-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 3rem 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+        }
+
+        th {
+            padding: 1.25rem;
+            text-align: left;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        td {
+            padding: 1.25rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--glass-border);
+            transition: background 0.3s ease;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Alert Boxes */
+        .alert {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--accent-blue);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--accent-orange);
+        }
+
+        .alert h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Scroll Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            header {
+                padding: 2rem 1rem;
+                margin-bottom: 2rem;
+            }
+
+            .project-types-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .limitations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th,
+            td {
+                padding: 0.75rem;
+            }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 5rem;
+            border-top: 1px solid var(--glass-border);
+            color: var(--text-muted);
+        }
+
+        /* Image Overview Section */
+        .overview-image-container {
+            text-align: center;
+            margin: 3rem 0;
+            padding: 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+        }
+
+        .overview-image {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Types of Jenkins Projects</h1>
+            <p class="subtitle">
+                Explore the various types of Jenkins projects—often referred to as jobs—and how they can automate your
+                build, test, and deployment workflows. Jenkins provides a diverse set of project types to accommodate
+                different requirements and complexity levels in your continuous integration and continuous delivery
+                (CI/CD) pipelines.
+            </p>
+        </header>
+
+        <!-- Project Types Overview Image -->
+        <section class="overview-image-container fade-in" id="overview-image-section">
+            <h2>Jenkins Project Types at a Glance</h2>
+            <img src="/Users/aravind/.gemini/antigravity/brain/95617ffc-c200-4492-b275-ae9f6ed805db/jenkins_project_types_1767724073158.png"
+                alt="Overview of Jenkins Project Types" class="overview-image">
+        </section>
+
+        <!-- Project Types Grid -->
+        <section id="project-types-section">
+            <h2>Project Types Overview</h2>
+            <div class="project-types-grid">
+                <!-- Freestyle Project -->
+                <div class="glass-card project-card fade-in" id="card-freestyle">
+                    <div class="project-icon icon-freestyle">🔧</div>
+                    <h3>Freestyle Projects</h3>
+                    <p>The simplest and most flexible option for setting up a job through a graphical user interface.
+                    </p>
+                    <ul class="project-features">
+                        <li>Simple sequential execution of steps</li>
+                        <li>GUI-based configuration</li>
+                        <li>Ideal for straightforward workflows</li>
+                        <li>Limited pipeline capabilities</li>
+                    </ul>
+                </div>
+
+                <!-- Pipeline Project -->
+                <div class="glass-card project-card fade-in" id="card-pipeline">
+                    <div class="project-icon icon-pipeline">⚙️</div>
+                    <h3>Pipeline Projects</h3>
+                    <p>Modern and robust approach to managing CI/CD workflows with code-defined pipelines.</p>
+                    <ul class="project-features">
+                        <li>Define builds as code</li>
+                        <li>Support for stages and conditional execution</li>
+                        <li>Enhanced maintainability</li>
+                        <li>Ideal for complex deployments</li>
+                    </ul>
+                </div>
+
+                <!-- Multibranch Pipeline -->
+                <div class="glass-card project-card fade-in" id="card-multibranch">
+                    <div class="project-icon icon-multibranch">🌳</div>
+                    <h3>Multibranch Pipeline</h3>
+                    <p>Automatically detect and manage multiple branches within a single repository.</p>
+                    <ul class="project-features">
+                        <li>Automatic branch detection</li>
+                        <li>Minimal manual configuration</li>
+                        <li>Streamlined development workflow</li>
+                        <li>Perfect for continuous development</li>
+                    </ul>
+                </div>
+
+                <!-- Maven Project -->
+                <div class="glass-card project-card fade-in" id="card-maven">
+                    <div class="project-icon icon-maven">☕</div>
+                    <h3>Maven Projects</h3>
+                    <p>Tailored for Java projects that utilize the Maven build automation tool.</p>
+                    <ul class="project-features">
+                        <li>Automatic pom.xml detection</li>
+                        <li>Execute Maven commands automatically</li>
+                        <li>Streamlined Java builds</li>
+                        <li>Ensures consistency in Java applications</li>
+                    </ul>
+                </div>
+
+                <!-- Multi-Configuration -->
+                <div class="glass-card project-card fade-in" id="card-multiconfig">
+                    <div class="project-icon icon-multiconfig">⚡</div>
+                    <h3>Multi-Configuration</h3>
+                    <p>Run the same build across multiple configurations (matrix projects).</p>
+                    <ul class="project-features">
+                        <li>Test across multiple environments</li>
+                        <li>Various parameter combinations</li>
+                        <li>Ensures diverse compatibility</li>
+                        <li>Parallel execution support</li>
+                    </ul>
+                </div>
+
+                <!-- Organization Folders -->
+                <div class="glass-card project-card fade-in" id="card-orgfolder">
+                    <div class="project-icon icon-orgfolder">📁</div>
+                    <h3>Organization Folders</h3>
+                    <p>Hierarchical organization method for managing large numbers of projects.</p>
+                    <ul class="project-features">
+                        <li>Clear project groupings</li>
+                        <li>Easier project management</li>
+                        <li>Simplified navigation</li>
+                        <li>Ideal for large CI/CD environments</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Freestyle Project Deep Dive -->
+        <section class="freestyle-section fade-in" id="freestyle-section">
+            <h2>Freestyle Projects: A Closer Look</h2>
+
+            <div class="alert alert-info">
+                <h4>💡 Traditional Approach</h4>
+                <p>Freestyle Projects offer a traditional approach for simple tasks, but modern CI/CD demands often call
+                    for more advanced project types.</p>
+            </div>
+
+            <div class="workflow-container">
+                <h3 class="fade-in">Typical Workflow</h3>
+                <p class="fade-in">A typical Freestyle Project workflow includes sequential steps such as checking out
+                    code, running tests, building the application, pushing artifacts, and finally deploying the build.
+                </p>
+                <img src="/Users/aravind/.gemini/antigravity/brain/95617ffc-c200-4492-b275-ae9f6ed805db/freestyle_workflow_diagram_1767724031104.png"
+                    alt="Freestyle Project Workflow" class="workflow-image fade-in">
+            </div>
+
+            <h3 class="fade-in" style="margin-top: 3rem;">Key Limitations</h3>
+            <p class="fade-in">Freestyle Projects have five main drawbacks that make them less suitable for modern CI/CD
+                pipelines:</p>
+
+            <div class="limitations-grid">
+                <div class="limitation-card fade-in">
+                    <h4>🚫 Limited Workflow</h4>
+                    <p>Support only simple sequential execution. Complex branching and parallel steps are not possible.
+                    </p>
+                </div>
+
+                <div class="limitation-card fade-in">
+                    <h4>🖱️ Non-Code Based</h4>
+                    <p>All settings are managed through GUI, reducing flexibility and centralized management.</p>
+                </div>
+
+                <div class="limitation-card fade-in">
+                    <h4>🔀 Complexity Challenges</h4>
+                    <p>Less suited for modern continuous delivery pipelines with conditional deployments.</p>
+                </div>
+
+                <div class="limitation-card fade-in">
+                    <h4>⚠️ Limited Functionality</h4>
+                    <p>Restricted features for managing multi-feature applications and advanced scenarios.</p>
+                </div>
+
+                <div class="limitation-card fade-in">
+                    <h4>💥 Cannot Resume</h4>
+                    <p>In the event of Jenkins controller failure, Freestyle Projects cannot be resumed.</p>
+                </div>
+            </div>
+
+            <div class="workflow-container" style="margin-top: 2rem;">
+                <img src="/Users/aravind/.gemini/antigravity/brain/95617ffc-c200-4492-b275-ae9f6ed805db/freestyle_limitations_1767724055095.png"
+                    alt="Freestyle Project Limitations" class="workflow-image fade-in">
+            </div>
+        </section>
+
+        <!-- Comparison Table -->
+        <section class="fade-in" id="comparison-section">
+            <h2>Project Types Comparison</h2>
+
+            <div class="alert alert-warning">
+                <h4>🎯 Choosing the Right Project Type</h4>
+                <p>Selecting the appropriate project type depends on the complexity and specific requirements of your
+                    build process. Modern CI/CD workflows typically benefit from Pipeline-based projects.</p>
+            </div>
+
+            <div class="table-container">
+                <table id="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Project Type</th>
+                            <th>Use Case</th>
+                            <th>Example Workflow</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Freestyle Projects</strong></td>
+                            <td>Simple, custom workflows with sequential steps</td>
+                            <td>Code checkout → Test → Build → Push → Deploy</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pipeline Projects</strong></td>
+                            <td>Complex, code-defined CI/CD pipelines</td>
+                            <td>Multi-staged pipeline with conditional steps</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Multibranch Pipeline</strong></td>
+                            <td>Automated branch management for continuous development</td>
+                            <td>Auto-detect branches and trigger corresponding pipelines</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Maven Projects</strong></td>
+                            <td>Java projects using Maven</td>
+                            <td>Execute Maven commands based on pom.xml</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Multi-Configuration</strong></td>
+                            <td>Running builds across multiple configurations</td>
+                            <td>Testing various environments and parameter combinations</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Organization Folders</strong></td>
+                            <td>Hierarchical organization of projects</td>
+                            <td>Grouping projects for clearer management in large environments</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section class="fade-in" id="conclusion-section">
+            <div class="glass-card">
+                <h2>Conclusion</h2>
+                <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1.1rem;">
+                    While Freestyle Projects offer a traditional approach for simple tasks, modern CI/CD demands often
+                    call for <strong style="color: var(--accent-blue);">Pipeline</strong>, <strong
+                        style="color: var(--accent-purple);">Multibranch Pipeline</strong>, <strong
+                        style="color: var(--accent-orange);">Maven</strong>, and <strong
+                        style="color: var(--accent-teal);">Multi-Configuration</strong> Projects. Understanding each
+                    project type's strengths and limitations will help you build more efficient and maintainable CI/CD
+                    pipelines.
+                </p>
+                <p style="color: var(--text-muted); margin-top: 1.5rem; font-style: italic;">
+                    The key is to match the project type to your specific workflow requirements and team capabilities.
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Jenkins Project Types Guide • Created with modern web technologies</p>
+    </footer>
+
+    <!-- JavaScript for Scroll Animations -->
+    <script>
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all fade-in elements
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Add interactive hover effects to project cards
+        document.querySelectorAll('.project-card').forEach(card => {
+            card.addEventListener('click', function () {
+                // Add a subtle pulse animation
+                this.style.animation = 'pulse 0.5s ease';
+                setTimeout(() => {
+                    this.style.animation = '';
+                }, 500);
+            });
+        });
+
+        // Table row interactions
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', function () {
+                // Highlight clicked row
+                document.querySelectorAll('tbody tr').forEach(r => {
+                    r.style.background = '';
+                });
+                this.style.background = 'rgba(59, 130, 246, 0.1)';
+            });
+        });
+
+        // Smooth scrolling for any internal links (if added later)
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add subtle parallax effect to background
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const scrolled = window.pageYOffset;
+                    const parallaxElements = document.querySelectorAll('.glass-card');
+
+                    parallaxElements.forEach((el, index) => {
+                        const speed = 0.5 + (index * 0.1);
+                        const yPos = -(scrolled * speed / 100);
+                        el.style.transform = `translateY(${yPos}px)`;
+                    });
+
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        // Add pulse animation keyframes dynamically
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.02); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>
